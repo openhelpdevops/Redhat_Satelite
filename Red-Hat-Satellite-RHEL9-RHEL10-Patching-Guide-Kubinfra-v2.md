@@ -1284,10 +1284,31 @@ hammer host-registration generate-command \
 This produces a registration command containing a short-lived token.
 
 1. Copy the **complete generated command**.
-2. Run it as **root on `rhel9-dev01.kubinfra.com`** within the token lifetime.
-3. Review the registration output.
-4. Do not store the generated token/command in Git, tickets, or this guide.
-5. Generate a fresh command when the token expires.
+
+2. Unregister host if it is registerd to redhat cdn earlier and copy ca certificate and update.
+
+
+```bash
+[root@ipa ~]# sudo subscription-manager unregister && sudo subscription-manager clean
+Unregistering from: subscription.rhsm.redhat.com:443/subscription
+System has been unregistered.
+
+scp root@satellite.kubinfra.com:/var/www/html/pub/katello-server-ca.crt /root/katello-server-ca.crt
+
+install -m 0644 /root/katello-server-ca.crt \
+  /etc/pki/ca-trust/source/anchors/satellite-kubinfra-ca.crt
+update-ca-trust extract
+curl -I https://satellite.kubinfra.com
+```
+
+3. Run it as **root on `rhel9-dev01.kubinfra.com`** within the token lifetime.
+```bash
+[root@ipa ~]# set -o pipefail && curl --silent --show-error   'https://satellite.kubinfra.com/register?activation_keys=AK_RHEL10_DEV&location_id=2&organization_id=1&setup_insights=false&setup_remote_execution=true&update_packages=false' --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjo0LCJpYXQiOjE3OTY0MDY2NDYsImp0aSI6IjQ2Njc1ZWFiODA0YWE1MjA4NzkxNWU2YzgzZWRjMmE2MjE5M2IyOWRjZjAwMDAxMTBiZjYxYzNkNDIzM2JkYWMiLCJleHAiOjE3OTY0MTAyNDYsInNjb3BlIjoicmVnaXN0cmF0aW9uI2dsb2JhbCByZWdpc3RyYXRpb24jaG9zdCJ9.o9hPJK7PLcJOY5-MXnIDpdR0eaZS96hXxQOLFuBmsFE' | bash
+```
+
+4. Review the registration output.
+5. Do not store the generated token/command in Git, tickets, or this guide.
+6. Generate a fresh command when the token expires.
 
 The actual generated command cannot be prewritten here because Satellite creates its authorization token at runtime. The complete generation command above is reproducible; do not invent or reuse an example JWT.
 
