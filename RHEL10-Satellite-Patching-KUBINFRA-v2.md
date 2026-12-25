@@ -418,10 +418,11 @@ hammer content-view create --organization "KUBINFRA"   --name "CV_RHEL10_OS"   -
 hammer content-view create --organization "KUBINFRA"   --name "CV_RHEL10_TOOLS"   --label "cv_rhel10_tools"   --description "Satellite Client 6 for RHEL 10 x86_64"   --repository-ids "${R10_CLIENT_ID}"
 
 ```
-
+Validate
 
 ```bash
-hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10"
+hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_OS"
+hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_TOOLS"
 ```
 
 # CCV_RHEL10 Composite Content View: Commands and Outputs
