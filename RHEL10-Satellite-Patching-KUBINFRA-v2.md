@@ -408,7 +408,7 @@ hammer lifecycle-environment list --organization "KUBINFRA"
 If the views already exist, go to **Content → Content Views**, open each view, and check the **Repositories** tab. Compare it with the lists above. Also check the **Versions** tab for a published version.
 
 ---
-
+## Command line options
 
 ```bash
 R10_BASE_ID=40
