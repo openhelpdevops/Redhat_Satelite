@@ -51,6 +51,16 @@ hammer repository-set list \
   --product "Red Hat Enterprise Linux for x86_64" \
   --per-page 1000 | grep -Ei 'Enterprise Linux 10 for x86_64 - (BaseOS|AppStream) \(RPMs\)|Satellite Client 6.*RHEL 10.*\(RPMs\)'
 ```
+```bash
+[root@satellite ~]# hammer repository-set list \
+  --organization "KUBINFRA" \
+  --product "Red Hat Enterprise Linux for x86_64" \
+  --per-page 1000 | grep -Ei 'Enterprise Linux 10 for x86_64 - (BaseOS|AppStream) \(RPMs\)|Satellite Client 6.*RHEL 10.*\(RPMs\)'
+21548 | yum       | Red Hat Enterprise Linux 10 for x86_64 - AppStream (RPMs)
+21542 | yum       | Red Hat Enterprise Linux 10 for x86_64 - BaseOS (RPMs)
+23147 | yum       | Red Hat Satellite Client 6 for RHEL 10 x86_64 (RPMs)
+```
+
 
 ## 3. Enable repositories
 
