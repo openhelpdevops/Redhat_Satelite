@@ -852,6 +852,114 @@ Check the **Versions** section and confirm the lifecycle environments.
 
 ---
 
+
+# Patching RHEL 10 Hosts in DEV: Sync, Publish, and Promote
+
+## Step 1: Confirm the sync finished
+
+Check that the three RHEL 10 repositories have synced successfully.
+
+```bash
+hammer repository info --organization "KUBINFRA" --id 40
+hammer repository info --organization "KUBINFRA" --id 41
+hammer repository info --organization "KUBINFRA" --id 42
+```
+
+Check these fields in each output:
+
+- **Last Sync:** shows a recent date and time.
+- **Status:** shows `Success`.
+
+If a sync is still running, wait for it to finish before continuing. Publishing before the sync completes produces a version that does not contain the new packages.
+
+---
+
+## Step 2: Republish the component views
+
+Publish the OS and tools content views so they include the newly synced content.
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CV_RHEL10_OS" \
+  --description "RHEL 10 OS update after sync"
+
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CV_RHEL10_TOOLS" \
+  --description "RHEL 10 tools update after sync"
+```
+
+Each command creates a new version of the component. Based on your earlier output, this is version 2.0 of each view.
+
+---
+
+## Step 3: Republish the composite
+
+Publish the composite so it picks up the new component versions.
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10" \
+  --description "RHEL 10 composite update after sync"
+```
+
+The components were added with `--latest`, so this version includes the new component versions.
+
+Confirm the new version exists:
+
+```bash
+hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10"
+```
+
+---
+
+## Step 4: Promote the new composite version to DEV
+
+Find the new version number in the output from Step 3. Based on your earlier output, this is `2.0`. Then promote it:
+
+```bash
+hammer content-view version promote \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10" \
+  --version "2.0" \
+  --to-lifecycle-environment "DEV"
+```
+
+Promoting the composite moves the update into DEV. Hosts registered to `CCV_RHEL10` in DEV can receive the new packages only after this step.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Updating a composite later
 
 When a component view is republished, update the composite so it includes the new content:
