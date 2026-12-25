@@ -196,6 +196,25 @@ hammer activation-key list --organization "KUBINFRA"
 hammer host-collection list --organization "KUBINFRA"
 hammer location list
 ```
+out
+```bash
+root@satellite ~]# hammer content-view list --organization "KUBINFRA"
+----------------|---------------------------|---------------------------|-----------|---------|---------------------|--------------------
+CONTENT VIEW ID | NAME                      | LABEL                     | COMPOSITE | ROLLING | LAST PUBLISHED      | REPOSITORY IDS
+----------------|---------------------------|---------------------------|-----------|---------|---------------------|--------------------
+8               | CCV_RHEL10                | ccv_rhel10                | yes       | no      | 2026/12/04 17:39:03 | 47, 48, 51
+5               | CV_RHEL10_OS              | cv_rhel10_os              | no        | no      | 2026/12/04 17:28:44 | 40, 41
+7               | CV_RHEL10_TOOLS           | cv_rhel10_tools           | no        | no      | 2026/12/04 17:29:43 | 42
+2               | CV_RHEL9                  | cv_rhel9                  | no        | no      | 2026/11/25 18:31:27 | 4, 5, 6
+1               | Default Organization View | Default_Organization_View | no        | no      | 2026/11/25 14:16:17 |
+6               | hi                        | hi                        | no        | no      | 2026/12/04 17:26:09 | 40, 41
+3               | sree                      | sree                      | no        | no      | 2026/11/25 18:39:16 | 4, 5, 6
+4               | sreejithpatch             | sreejithpatch             | yes       | no      |                     | 9, 7, 8, 24, 23, 22
+----------------|---------------------------|---------------------------|-----------|---------|---------------------|--------------------
+
+```
+
+
 
 In **Hosts → All Hosts**, open the target host and check its Content View and lifecycle environment under Content. Record its current version. Run the relevant lookup below for each existing view.
 
