@@ -328,10 +328,12 @@ Open **Content → Content Views → Create content view**. Enter **CV_RHEL10** 
 For new direct assignments, use this three-repository view. If it exists, inspect its repositories and filters before deciding whether any change is needed.
 
 ```bash
-hammer content-view create --organization "KUBINFRA" \
-  --name "CV_RHEL10" --label "cv_rhel10" \
-  --description "RHEL 10 x86_64 approved OS and Satellite client content" \
-  --repository-ids "40,41,42"
+R10_BASE_ID=40
+R10_APP_ID=41
+R10_CLIENT_ID=42
+hammer content-view create --organization "KUBINFRA"   --name "CV_RHEL10_OS"   --label "cv_rhel10_os"   --description "RHEL 10 x86_64 BaseOS and AppStream"   --repository-ids "${R10_BASE_ID},${R10_APP_ID}"
+hammer content-view create --organization "KUBINFRA"   --name "CV_RHEL10_TOOLS"   --label "cv_rhel10_tools"   --description "Satellite Client 6 for RHEL 10 x86_64"   --repository-ids "${R10_CLIENT_ID}"
+
 ```
 
 
