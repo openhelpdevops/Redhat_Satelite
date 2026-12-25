@@ -177,15 +177,116 @@ hammer location list
 In **Hosts → All Hosts**, open the target host and check its Content View and lifecycle environment under Content. Record its current version. Run the relevant lookup below for each existing view.
 
 ```bash
-hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10"
+hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_OS"
 ```
-
 
 ```bash
-hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10"
+hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10_TOOLS"
 ```
 
-Your screenshot showed **CCV_RHEL10 1.0 in DEV**. Check its **Content views** tab for actual components. Creating a parallel standard view or changing a registration key will not move existing hosts. If the component is already part of an auto-publishing composite, review that automation before publishing.
+```bash
+hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10""
+```
+
+outputs
+
+```bash
+[root@satellite ~]# hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_OS"
+Id:                     5
+Name:                   CV_RHEL10_OS
+Label:                  cv_rhel10_os
+Composite:              no
+Rolling:                no
+Description:            RHEL 10 x86_64 BaseOS and AppStream
+Content Host Count:     0
+Solve Dependencies:     no
+Organization:           KUBINFRA
+Yum Repositories:
+ 1) Id:    40
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_BaseOS_RPMs_10
+ 2) Id:    41
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_AppStream_RPMs_10
+Lifecycle Environments:
+ 1) Id:   1
+    Name: Library
+ 2) Id:   2
+    Name: DEV
+Versions:
+ 1) Id:        5
+    Version:   1.0
+    Published: 2026/12/04 17:28:44
+
+[root@satellite ~]# hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_TOOLS"
+Id:                     7
+Name:                   CV_RHEL10_TOOLS
+Label:                  cv_rhel10_tools
+Composite:              no
+Rolling:                no
+Description:            Satellite Client 6 for RHEL 10 x86_64
+Content Host Count:     0
+Solve Dependencies:     no
+Organization:           KUBINFRA
+Yum Repositories:
+ 1) Id:    42
+    Name:  Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs
+    Label: Red_Hat_Satellite_Client_6_for_RHEL_10_x86_64_RPMs
+Lifecycle Environments:
+ 1) Id:   1
+    Name: Library
+ 2) Id:   2
+    Name: DEV
+Versions:
+ 1) Id:        6
+    Version:   1.0
+    Published: 2026/12/04 17:29:43
+
+[root@satellite ~]# hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10"
+Id:                     8
+Name:                   CCV_RHEL10
+Label:                  ccv_rhel10
+Composite:              yes
+Rolling:                no
+Description:            RHEL 10 composite: OS plus Satellite client
+Content Host Count:     1
+Solve Dependencies:     no
+Organization:           KUBINFRA
+Yum Repositories:
+ 1) Id:    47
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_BaseOS_RPMs_10
+ 2) Id:    48
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_AppStream_RPMs_10
+ 3) Id:    51
+    Name:  Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs
+    Label: Red_Hat_Satellite_Client_6_for_RHEL_10_x86_64_RPMs
+Lifecycle Environments:
+ 1) Id:   1
+    Name: Library
+ 2) Id:   2
+    Name: DEV
+Versions:
+ 1) Id:        7
+    Version:   1.0
+    Published: 2026/12/04 17:39:03
+Components:
+ 1) Id:                          5
+    Name:                        CV_RHEL10_OS 1.0
+    Latest version:              yes
+    Not yet published:           no
+    Always update to the latest: yes
+ 2) Id:                          6
+    Name:                        CV_RHEL10_TOOLS 1.0
+    Latest version:              yes
+    Not yet published:           no
+    Always update to the latest: yes
+Activation Keys:
+ 1) AK_RHEL10_DEV
+
+```
+
 
 ## 9. Create the lifecycle path once
 
