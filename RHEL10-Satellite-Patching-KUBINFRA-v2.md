@@ -1149,6 +1149,51 @@ hammer host info --id 2
 hammer host errata list --host "ipa.kubinfra.com"
 ```
 
+If all patch applied,nothing to update in host  then it looks like below:-
+```bash
+[root@satellite ~]# hammer host errata list --host "ipa.kubinfra.com"
+---|------------|------|-------|------------
+ID | ERRATUM ID | TYPE | TITLE | INSTALLABLE
+---|------------|------|-------|------------
+```
+if patch not applied it looks like below:-
+
+```bash
+[root@satellite ~]# hammer host errata list --host "ipa.kubinfra.com"
+------|------------------|----------|-----------------------------------------------------------------|------------
+ID    | ERRATUM ID       | TYPE     | TITLE                                                           | INSTALLABLE
+------|------------------|----------|-----------------------------------------------------------------|------------
+35902 | RHSA-2026:121419 | security | Important: insights-core security update                        | true
+35825 | RHSA-2026:121539 | security | Important: nss security and bug fix update                      | true
+34528 | RHBA-2026:121958 | bugfix   | systemd bug fix and enhancement update                          | true
+35976 | RHSA-2026:119898 | security | Important: buildah security update                              | true
+35967 | RHSA-2026:119869 | security | Important: crun security update                                 | true
+35937 | RHSA-2026:119868 | security | Important: podman security update                               | true
+35908 | RHSA-2026:120230 | security | Important: criu security update                                 | true
+35881 | RHSA-2026:119902 | security | Important: httpd security, bug fix, and enhancement update      | true
+35838 | RHBA-2026:120196 | bugfix   | apr-util bug fix and enhancement update                         | true
+35815 | RHSA-2026:120621 | security | Important: rhc security update                                  | true
+34583 | RHSA-2026:120680 | security | Important: kernel security, bug fix, and enhancement update     | true
+34570 | RHSA-2026:119897 | security | Moderate: cockpit security update                               | true
+34559 | RHSA-2026:119886 | security | Important: samba security update                                | true
+34548 | RHSA-2026:120622 | security | Important: sqlite security update                               | true
+34546 | RHSA-2026:120002 | security | Important: sssd security update                                 | true
+34472 | RHSA-2026:119878 | security | Important: grub2 security update                                | true
+34613 | RHSA-2026:118837 | security | Important: shadow-utils security update                         | true
+34527 | RHSA-2026:117766 | security | Important: kernel security, bug fix, and enhancement update     | true
+35871 | RHBA-2026:116727 | bugfix   | nss bug fix and enhancement update                              | true
+35814 | RHSA-2026:116552 | security | Critical: 389-ds-base security, bug fix, and enhancement update | true
+34594 | RHSA-2026:116704 | security | Important: python-dns security update                           | true
+34478 | RHSA-2026:116484 | security | Important: glibc security, bug fix, and enhancement update      | true
+34475 | RHSA-2026:117426 | security | Important: libxml2 security update                              | true
+34492 | RHSA-2026:115622 | security | Important: kernel security, bug fix, and enhancement update     | true
+35884 | RHSA-2026:113963 | security | Important: podman security, bug fix, and enhancement update     | true
+34504 | RHSA-2026:109967 | security | Moderate: iscsi-initiator-utils security update                 | true
+34474 | RHSA-2026:109207 | security | Moderate: glib2 security update                                 | true
+34609 | RHSA-2026:109164 | security | Critical: kernel security, bug fix, and enhancement update      | true
+------|------------------|----------|-----------------------------------------------------------------|------------
+```
+
 The **Global Status** should return to `OK`, and the applied errata should no longer be listed as applicable.
 
 ---
