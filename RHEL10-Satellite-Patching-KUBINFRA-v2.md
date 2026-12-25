@@ -658,6 +658,122 @@ hammer content-view component list \
 
 Confirm that every expected component appears before you publish.
 
+
+# Publishing RHEL 10 Content Views in Red Hat Satellite
+
+## Why publishing is needed
+
+In Satellite, creating or editing a content view does not make its content available to hosts. The content view is only a definition: which repositories it includes and any filters applied. Publishing takes a snapshot of that definition and the synced repository content, and creates a numbered **version** (for example `1.0`).
+
+Publishing is needed because:
+
+- **Hosts consume versions, not definitions.** A host can only install packages from a published version that has been promoted to a lifecycle environment.
+- **Versions are immutable.** A published version never changes, so every host using it gets the same package set.
+- **Lifecycle promotion requires a version.** A version must exist before it can move from **Library** to environments such as `DEV`, `TEST`, or `PROD`.
+- **Composite views depend on published components.** The composite `CCV_RHEL10` can only use published versions of its components, `CV_RHEL10_OS` and `CV_RHEL10_TOOLS`.
+- **Changes need a new version.** After you add repositories, change filters, or sync new content, republish so hosts receive the change.
+
+Publishing does not download content. Sync the repositories first (**Content → Red Hat Repositories**), then publish.
+
+---
+
+## Publish commands
+
+### 1. CV_RHEL10_OS
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CV_RHEL10_OS" \
+  --description "Initial RHEL 10 OS baseline"
+```
+
+Publishes the OS content view with BaseOS and AppStream (repositories 40 and 41). This is the first component of the composite.
+
+### 2. CV_RHEL10_TOOLS
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CV_RHEL10_TOOLS" \
+  --description "Initial RHEL 10 tools baseline"
+```
+
+Publishes the tools content view with Satellite Client 6 (repository 42). This is the second component of the composite.
+
+### 3. CCV_RHEL10 (composite)
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10" \
+  --description "Initial RHEL 10 composite baseline"
+```
+
+Publishes the composite, which bundles the latest published versions of `CV_RHEL10_OS` and `CV_RHEL10_TOOLS`. Publish the two components first so the composite picks up their current versions.
+
+---
+
+## Order of operations
+
+1. Sync the RHEL 10 repositories.
+2. Publish `CV_RHEL10_OS` and `CV_RHEL10_TOOLS`.
+3. Publish `CCV_RHEL10`.
+4. Promote the `CCV_RHEL10` version to the lifecycle environment that hosts will use.
+
+---
+
+## Check existing versions
+
+Before publishing again, check whether a version already exists, because each publish creates a new version:
+
+```bash
+hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CV_RHEL10_OS"
+
+hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CV_RHEL10_TOOLS"
+
+hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10"
+```
+
+Based on your earlier `hammer content-view list` output, all three views already have a published version. Publish again only when you need a new baseline or after you change repositories, filters, or synced content.
+
+---
+
+## Verification
+
+```bash
+hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10"
+```
+
+Check the **Versions** section for the new version and its lifecycle environment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ---
 
 ## Step 4: Publish the composite
