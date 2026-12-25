@@ -361,13 +361,54 @@ hammer lifecycle-environment list --organization "KUBINFRA"
 
 ## 10. Create and publish the standard Content View
 
-**Satellite UI**
+# Creating CV_RHEL10_OS and CV_RHEL10_TOOLS in the Satellite UI
 
-Open **Content → Content Views → Create content view**. Enter **CV_RHEL10** and label **cv_rhel10**. Leave **Composite** unchecked. Save, open **Repositories**, select the three RPM repositories from step 4 and click **Add repositories**. Verify membership. Click **Publish new version**, enter the baseline description, review and publish to Library. Check **Versions** for the completed build.
+## Create CV_RHEL10_OS
 
-**Procedure and commands**
+1. Go to **Content → Content Views**.
+2. Click **Create content view**.
+3. Enter:
+   - **Name:** `CV_RHEL10_OS`
+   - **Label:** `cv_rhel10_os`
+   - **Description:** `RHEL 10 x86_64 BaseOS and AppStream`
+4. Leave **Composite** unchecked.
+5. Click **Save**.
+6. Open the **Repositories** tab.
+7. Select these two repositories:
+   - Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10 (ID 40)
+   - Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10 (ID 41)
+8. Click **Add repositories**.
+9. Confirm both repositories appear in the list.
+10. Click **Publish new version**, enter a description such as `Baseline RHEL 10 OS content`, and publish to **Library**.
+11. Open the **Versions** tab and confirm the build completed.
 
-For new direct assignments, use this three-repository view. If it exists, inspect its repositories and filters before deciding whether any change is needed.
+---
+
+## Create CV_RHEL10_TOOLS
+
+1. Go to **Content → Content Views**.
+2. Click **Create content view**.
+3. Enter:
+   - **Name:** `CV_RHEL10_TOOLS`
+   - **Label:** `cv_rhel10_tools`
+   - **Description:** `Satellite Client 6 for RHEL 10 x86_64`
+4. Leave **Composite** unchecked.
+5. Click **Save**.
+6. Open the **Repositories** tab.
+7. Select this repository:
+   - Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs (ID 42)
+8. Click **Add repositories**.
+9. Click **Publish new version**, enter a description such as `Baseline Satellite client content`, and publish to **Library**.
+10. Open the **Versions** tab and confirm the build completed.
+
+---
+
+## Check the existing views
+
+If the views already exist, go to **Content → Content Views**, open each view, and check the **Repositories** tab. Compare it with the lists above. Also check the **Versions** tab for a published version.
+
+---
+
 
 ```bash
 R10_BASE_ID=40
