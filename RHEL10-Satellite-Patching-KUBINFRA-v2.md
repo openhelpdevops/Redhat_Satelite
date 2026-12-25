@@ -741,6 +741,38 @@ hammer content-view version list \
   --organization "KUBINFRA" \
   --content-view "CCV_RHEL10"
 ```
+out
+```bash
+[root@satellite ~]# hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CV_RHEL10_OS"
+---|------------------|---------|-----------------------------|-----------------------
+ID | NAME             | VERSION | DESCRIPTION                 | LIFECYCLE ENVIRONMENTS
+---|------------------|---------|-----------------------------|-----------------------
+5  | CV_RHEL10_OS 1.0 | 1.0     | Initial RHEL 10 OS baseline | Library, DEV
+---|------------------|---------|-----------------------------|-----------------------
+[root@satellite ~]#
+hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CV_RHEL10_TOOLS"
+---|---------------------|---------|--------------------------------|-----------------------
+ID | NAME                | VERSION | DESCRIPTION                    | LIFECYCLE ENVIRONMENTS
+---|---------------------|---------|--------------------------------|-----------------------
+6  | CV_RHEL10_TOOLS 1.0 | 1.0     | Initial RHEL 10 tools baseline | Library, DEV
+---|---------------------|---------|--------------------------------|-----------------------
+[root@satellite ~]# hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10"
+---|----------------|---------|------------------------------------|-----------------------
+ID | NAME           | VERSION | DESCRIPTION                        | LIFECYCLE ENVIRONMENTS
+---|----------------|---------|------------------------------------|-----------------------
+7  | CCV_RHEL10 1.0 | 1.0     | Initial RHEL 10 composite baseline | Library, DEV
+---|----------------|---------|------------------------------------|-----------------------
+
+
+```
+
+
 
 Based on your earlier `hammer content-view list` output, all three views already have a published version. Publish again only when you need a new baseline or after you change repositories, filters, or synced content.
 
