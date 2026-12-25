@@ -1285,6 +1285,44 @@ The command returns a job ID.
 
 ---
 
+# Running `dnf update -y` on DEV Hosts with Remote Execution
+
+## What these two commands do
+
+### Command 1: Test on one host
+
+```bash
+hammer job-invocation create \
+  --job-template "Run Command - Script Default" \
+  --search-query "name = ipa.kubinfra.com" \
+  --inputs command='dnf update -y'
+```
+
+| Part | Meaning |
+|---|---|
+| `hammer job-invocation create` | Starts a new remote execution job from Satellite |
+| `--job-template "Run Command - Script Default"` | Uses the built-in template that runs a shell command on each target host |
+| `--search-query "name = ipa.kubinfra.com"` | Selects only the host `ipa.kubinfra.com` as the target |
+| `--inputs command='dnf update -y'` | The command to run on the host. `dnf update -y` installs all available updates without asking for confirmation |
+
+Satellite connects to the host over SSH, runs `dnf update -y`, and records the output. The command prints a job ID when it starts.
+
+### Command 2: Run on all DEV hosts
+
+```bash
+hammer job-invocation create \
+  --job-template "Run Command - Script Default" \
+  --search-query "lifecycle_environment = DEV" \
+  --inputs command='dnf update -y'
+```
+
+This is the same job, but the search selects every host in the **DEV** lifecycle environment. Run it only after the single-host test succeeds.
+
+---
+
+
+
+
 ## Step 5: Check the job status
 
 List recent jobs:
