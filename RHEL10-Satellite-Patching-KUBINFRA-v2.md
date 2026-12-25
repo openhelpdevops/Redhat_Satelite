@@ -1012,6 +1012,19 @@ In commands, use the display names (`DEV`, `CCV_RHEL10`). In the list output, th
 
 ## Part 2: Confirm the host is in DEV
 
+
+```bash
+[root@satellite ~]# hammer host list --organization "KUBINFRA"
+---|------------------------|------------------|------------|--------------|-------------------|---------------|---------------------------|--------------------------------|------------------------
+ID | NAME                   | OPERATING SYSTEM | HOST GROUP | IP           | MAC               | GLOBAL STATUS | CONTENT VIEW ENVIRONMENTS | MULTI CONTENT VIEW ENVIRONMENT | LAST CHECKIN
+---|------------------------|------------------|------------|--------------|-------------------|---------------|---------------------------|--------------------------------|------------------------
+2  | ipa.kubinfra.com       | RedHat 10.3      |            | 192.168.0.30 | bc:24:11:47:ae:b6 | Error         | dev/ccv_rhel10            | no                             | 2026-12-25 11:18:58 UTC
+1  | satellite.kubinfra.com | RHEL 9.9         |            | 192.168.0.35 | bc:24:11:ad:4d:b9 | Warning       |                           | no                             |
+---|------------------------|------------------|------------|--------------|-------------------|---------------|---------------------------|--------------------------------|------------------------
+
+
+```
+
 Host: `ipa.kubinfra.com`, ID `2`. The list already shows `dev/ccv_rhel10`, so the host is assigned. Confirm the details:
 
 ```bash
