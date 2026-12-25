@@ -90,7 +90,7 @@ hammer repository-set enable --organization "KUBINFRA" --id 21548 --basearch "x8
 hammer repository-set enable --organization "KUBINFRA" --id 23147
 ```
 
-## 4. List enabled Repository IDs
+## 4. List enabled Repository IDs (Already created here)
 
 **Satellite UI**
 
