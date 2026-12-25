@@ -93,6 +93,19 @@ hammer repository list \
   --organization "KUBINFRA" \
   --per-page 1000 | grep -E 'rhel-10-for-x86_64-(baseos|appstream)-rpms|satellite-client-6-for-rhel-10-x86_64-rpms'
 ```
+out
+```bash
+[root@satellite ~]# hammer repository list \
+  --organization "KUBINFRA" \
+  --per-page 1000 | grep -E 'rhel-10-for-x86_64-(baseos|appstream)-rpms|satellite-client-6-for-rhel-10-x86_64-rpms'
+41 | Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10                       | Red Hat Enterprise Linux for x86_64                           | yum          | rhel-10-for-x86_64-appstream-rpms          | https://cdn.redhat.com/content/dist/rhel10/10/x86_64/appstream/os
+40 | Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10                          | Red Hat Enterprise Linux for x86_64                           | yum          | rhel-10-for-x86_64-baseos-rpms             | https://cdn.redhat.com/content/dist/rhel10/10/x86_64/baseos/os
+42 | Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs                               | Red Hat Enterprise Linux for x86_64                           | yum          | satellite-client-6-for-rhel-10-x86_64-rpms | https://cdn.redhat.com/content/dist/layered/rhel10/x86_64/sat-client/6/os
+[root@satellite ~]#
+```
+
+
+
 
 Check the labels against step 1. Select the rolling release 10 repositories for this lab. Stop if the IDs point to different content.
 
