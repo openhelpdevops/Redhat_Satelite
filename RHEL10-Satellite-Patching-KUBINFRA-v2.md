@@ -223,7 +223,7 @@ hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_OS"
 ```
 
 ```bash
-hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10_TOOLS"
+hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10_TOOLS"
 ```
 
 ```bash
