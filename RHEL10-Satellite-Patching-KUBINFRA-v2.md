@@ -915,6 +915,40 @@ hammer content-view version list \
   --content-view "CCV_RHEL10"
 ```
 
+```bash
+[root@satellite ~]# hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10"
+---|----------------|---------|-------------------------------------|-----------------------
+ID | NAME           | VERSION | DESCRIPTION                         | LIFECYCLE ENVIRONMENTS
+---|----------------|---------|-------------------------------------|-----------------------
+10 | CCV_RHEL10 2.0 | 2.0     | RHEL 10 composite update after sync | Library
+7  | CCV_RHEL10 1.0 | 1.0     | Initial RHEL 10 composite baseline  | DEV
+---|----------------|---------|-------------------------------------|-----------------------
+[root@satellite ~]#  hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CV_RHEL10_OS"
+---|------------------|---------|------------------------------|-----------------------
+ID | NAME             | VERSION | DESCRIPTION                  | LIFECYCLE ENVIRONMENTS
+---|------------------|---------|------------------------------|-----------------------
+8  | CV_RHEL10_OS 2.0 | 2.0     | RHEL 10 OS update after sync | Library
+5  | CV_RHEL10_OS 1.0 | 1.0     | Initial RHEL 10 OS baseline  | DEV
+---|------------------|---------|------------------------------|-----------------------
+[root@satellite ~]# hammer content-view version list \
+  --organization "KUBINFRA" \
+  --content-view "CV_RHEL10_TOOLS"
+---|---------------------|---------|---------------------------------|-----------------------
+ID | NAME                | VERSION | DESCRIPTION                     | LIFECYCLE ENVIRONMENTS
+---|---------------------|---------|---------------------------------|-----------------------
+9  | CV_RHEL10_TOOLS 2.0 | 2.0     | RHEL 10 tools update after sync | Library
+6  | CV_RHEL10_TOOLS 1.0 | 1.0     | Initial RHEL 10 tools baseline  | DEV
+---|---------------------|---------|---------------------------------|-----------------------
+
+
+```
+
+
+
 ---
 
 ## Step 4: Promote the new composite version to DEV
