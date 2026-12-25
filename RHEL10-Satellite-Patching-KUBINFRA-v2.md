@@ -341,6 +341,232 @@ hammer content-view create --organization "KUBINFRA"   --name "CV_RHEL10_TOOLS" 
 hammer content-view info --organization "KUBINFRA" --name "CV_RHEL10"
 ```
 
+# CCV_RHEL10 Composite Content View: Commands and Outputs
+
+Organization: `KUBINFRA`
+Satellite host: `satellite`
+
+---
+
+## 1. Shell variables from the history
+
+These were set earlier in the session:
+
+```bash
+CV_OS_ID=5
+CV_TOOLS_ID=7
+```
+
+| Variable | Content view ID | Name | Purpose |
+|---|---|---|---|
+| `CV_OS_ID` | 5 | `CV_RHEL10_OS` | RHEL 10 BaseOS and AppStream |
+| `CV_TOOLS_ID` | 7 | `CV_RHEL10_TOOLS` | Satellite Client 6 for RHEL 10 |
+
+---
+
+## 2. List all content views
+
+```bash
+hammer content-view list --organization "KUBINFRA"
+```
+
+**Purpose:** Shows every content view in the organization with its ID, whether it is composite, and when it was last published. Use this to confirm which ID belongs to which view.
+
+**Output:**
+
+```
+----------------|---------------------------|---------------------------|-----------|---------|---------------------|--------------------
+CONTENT VIEW ID | NAME                      | LABEL                     | COMPOSITE | ROLLING | LAST PUBLISHED      | REPOSITORY IDS
+----------------|---------------------------|---------------------------|-----------|---------|---------------------|--------------------
+8               | CCV_RHEL10                | ccv_rhel10                | yes       | no      | 2026/12/04 17:39:03 | 47, 48, 51
+5               | CV_RHEL10_OS              | cv_rhel10_os              | no        | no      | 2026/12/04 17:28:44 | 40, 41
+7               | CV_RHEL10_TOOLS           | cv_rhel10_tools           | no        | no      | 2026/12/04 17:29:43 | 42
+2               | CV_RHEL9                  | cv_rhel9                  | no        | no      | 2026/11/25 18:31:27 | 4, 5, 6
+1               | Default Organization View | Default_Organization_View | no        | no      | 2026/11/25 14:16:17 |
+6               | hi                        | hi                        | no        | no      | 2026/12/04 17:26:09 | 40, 41
+3               | sree                      | sree                      | no        | no      | 2026/11/25 18:39:16 | 4, 5, 6
+4               | sreejithpatch             | sreejithpatch             | yes       | no      |                     | 9, 7, 8, 24, 23, 22
+----------------|---------------------------|---------------------------|-----------|---------|---------------------|--------------------
+```
+
+**Key finding:** `CCV_RHEL10` already exists as content view **ID 8**, and it is already published. The create step in the history is therefore not needed.
+
+---
+
+## 3. Inspect the OS content view (ID 5)
+
+```bash
+hammer content-view info --organization "KUBINFRA" --id 5
+```
+
+**Purpose:** Shows the repositories, lifecycle environments, and versions for content view 5.
+
+**Output:**
+
+```
+Id:                     5
+Name:                   CV_RHEL10_OS
+Label:                  cv_rhel10_os
+Composite:              no
+Rolling:                no
+Description:            RHEL 10 x86_64 BaseOS and AppStream
+Content Host Count:     0
+Solve Dependencies:     no
+Organization:           KUBINFRA
+Yum Repositories:
+ 1) Id:    40
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_BaseOS_RPMs_10
+ 2) Id:    41
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_AppStream_RPMs_10
+Lifecycle Environments:
+ 1) Id:   1
+    Name: Library
+ 2) Id:   2
+    Name: DEV
+Versions:
+ 1) Id:        5
+    Version:   1.0
+    Published: 2026/12/04 17:28:44
+```
+
+---
+
+## 4. Inspect the tools content view (ID 7)
+
+```bash
+hammer content-view info --organization "KUBINFRA" --id 7
+```
+
+**Purpose:** Shows the repository, lifecycle environments, and versions for content view 7.
+
+**Output:**
+
+```
+Id:                     7
+Name:                   CV_RHEL10_TOOLS
+Label:                  cv_rhel10_tools
+Composite:              no
+Rolling:                no
+Description:            Satellite Client 6 for RHEL 10 x86_64
+Content Host Count:     0
+Solve Dependencies:     no
+Organization:           KUBINFRA
+Yum Repositories:
+ 1) Id:    42
+    Name:  Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs
+    Label: Red_Hat_Satellite_Client_6_for_RHEL_10_x86_64_RPMs
+Lifecycle Environments:
+ 1) Id:   1
+    Name: Library
+ 2) Id:   2
+    Name: DEV
+Versions:
+ 1) Id:        6
+    Version:   1.0
+    Published: 2026/12/04 17:29:43
+```
+
+---
+
+## 5. Commands from the history (lines 335 to 342)
+
+| Line | Command | Status |
+|---|---|---|
+| 335 | `hammer content-view create ... --name "CCV_RHEL10" --composite` | **Already done.** The view exists as ID 8. Do not run again. |
+| 339 | `hammer content-view component add ... --component-content-view-ids "${CV_OS_ID},${CV_TOOLS_ID}"` | **Skip.** It passes both IDs in one plural flag, which is not the documented form. Lines 340 and 341 do the same job. |
+| 340 | `hammer content-view component add ... --component-content-view-id "$CV_OS_ID" --latest` | Adds the OS view. Run only if it is not already a component. |
+| 341 | `hammer content-view component add ... --component-content-view-id "$CV_TOOLS_ID" --latest` | Adds the tools view. Run only if it is not already a component. |
+| 342 | `hammer content-view component list ... --composite-content-view "CCV_RHEL10"` | Check the current components. Run this first. |
+
+---
+
+## 6. Recommended commands
+
+### 6.1 Check the current components first
+
+```bash
+hammer content-view component list \
+  --organization "KUBINFRA" \
+  --composite-content-view "CCV_RHEL10"
+```
+
+**Purpose:** Shows whether CV 5 and CV 7 are already attached to `CCV_RHEL10`. Do this before adding anything, because re-adding an existing component will fail.
+
+### 6.2 Add the OS component (only if missing from 6.1)
+
+```bash
+hammer content-view component add \
+  --organization "KUBINFRA" \
+  --composite-content-view "CCV_RHEL10" \
+  --component-content-view-id 5 \
+  --latest
+```
+
+**Purpose:** Attaches content view 5 (`CV_RHEL10_OS`) to the composite. `--latest` makes the composite follow the newest published version of that component.
+
+### 6.3 Add the tools component (only if missing from 6.1)
+
+```bash
+hammer content-view component add \
+  --organization "KUBINFRA" \
+  --composite-content-view "CCV_RHEL10" \
+  --component-content-view-id 7 \
+  --latest
+```
+
+**Purpose:** Attaches content view 7 (`CV_RHEL10_TOOLS`) to the composite.
+
+### 6.4 Republish the composite (only if components changed)
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10" \
+  --description "Republish CCV_RHEL10 with OS and tools components"
+```
+
+**Purpose:** Creates a new version of `CCV_RHEL10` that includes the current components. The view was last published at `2026/12/04 17:39:03`. If 6.1 shows both components are already attached and up to date, you do not need to publish again.
+
+### 6.5 Confirm the result
+
+```bash
+hammer content-view info --organization "KUBINFRA" --id 8
+```
+
+**Purpose:** Shows the composite's versions and confirms the publish completed.
+
+---
+
+## 7. Summary
+
+| Item | Value |
+|---|---|
+| Composite view | `CCV_RHEL10` (ID 8), already exists and is published |
+| OS component | `CV_RHEL10_OS` (ID 5), repos 40 and 41 |
+| Tools component | `CV_RHEL10_TOOLS` (ID 7), repo 42 |
+| Create step | Not needed (already exists) |
+| Duplicate plural add (line 339) | Skip |
+| Next action | Run 6.1 to see what is attached, then 6.2 and 6.3 only for missing components, then 6.4 if anything changed |
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Publish the initial baseline only once.
 
 ```bash
