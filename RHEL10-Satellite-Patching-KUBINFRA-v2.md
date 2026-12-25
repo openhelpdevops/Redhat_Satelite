@@ -1206,6 +1206,9 @@ The **Global Status** should return to `OK`, and the applied errata should no lo
 
 Remote execution runs a job on many hosts from Satellite, so you don't have to log in to each one. For errata, Satellite runs `dnf update` for the chosen errata on every host that matches a search.
 
+<img width="916" height="137" alt="image" src="https://github.com/user-attachments/assets/e47d97da-5b81-4e70-a9fb-5303d5578883" />
+
+
 Your `hammer job-template list` output shows four templates:
 
 | ID | Name | Provider | Use it when |
