@@ -1200,63 +1200,146 @@ The **Global Status** should return to `OK`, and the applied errata should no lo
 
 ## Part 5: Patch all DEV hosts at once
 
-Once the first host works, use remote execution to patch the rest. First, check the job templates on your Satellite:
+# Patching All DEV Hosts with Remote Execution
+
+## What this does
+
+Remote execution runs a job on many hosts from Satellite, so you don't have to log in to each one. For errata, Satellite runs `dnf update` for the chosen errata on every host that matches a search.
+
+Your `hammer job-template list` output shows four templates:
+
+| ID | Name | Provider | Use it when |
+|---|---|---|---|
+| 199 | Install Errata - Katello Script Default | script | You know the errata IDs. **Used in this guide.** |
+| 200 | Install Errata - Katello Ansible Default | Ansible | Same as 199, but runs through Ansible |
+| 201 | Install errata by search query - Katello Script Default | script | You want Satellite to pick errata by a search |
+| 202 | Install errata by search query - Katello Ansible Default | Ansible | Same as 201, but runs through Ansible |
+
+This guide uses **199**, because you already have the errata IDs from Part 4.2.
+
+---
+
+## Step 1: Check the host search
+
+Confirm which hosts match the search before you run anything. Only `ipa.kubinfra.com` should appear:
 
 ```bash
-hammer job-template list --search "name ~ errata"
+hammer host list --organization "KUBINFRA" --search "lifecycle_environment = DEV"
 ```
 
-Then run the errata install job against all hosts in DEV, replacing `<ERRATA_IDS>` with the IDs from Part 4.2:
+If other hosts appear, they will be patched too. Check them first.
+
+---
+
+## Step 2: Check the job template inputs
+
+Look at the inputs the template expects:
+
+```bash
+hammer job-template info --id 199
+```
+
+Find the input named `errata`. Confirm its expected format in the template details.
+
+---
+
+## Step 3: Get the errata IDs
+
+Use the errata IDs from the host:
+
+```bash
+hammer host errata list --host "ipa.kubinfra.com"
+```
+
+Copy the values from the **ID** column, for example `RHSA-2026:1234`. Use only the security or bug errata you intend to apply. If there are several, separate them with commas and no spaces.
+
+Set them in your shell:
+
+```bash
+ERRATA_IDS="RHSA-2026:1234,RHBA-2026:5678"
+```
+
+Replace these example IDs with your own.
+
+---
+
+## Step 4: Run the errata install job on all DEV hosts
 
 ```bash
 hammer job-invocation create \
-  --feature katello_errata_install \
+  --job-template "Install Errata - Katello Script Default" \
   --search-query "lifecycle_environment = DEV" \
-  --inputs errata="<ERRATA_IDS>"
+  --inputs errata="$ERRATA_IDS"
 ```
 
-Check the job status:
+What each option does:
+
+- `--job-template` selects the template by name. You can use `--job-template-id 199` instead.
+- `--search-query` selects the target hosts. Here, every host in the DEV environment.
+- `--inputs errata=...` passes the errata IDs to the template.
+
+The command returns a job ID.
+
+---
+
+## Step 5: Check the job status
+
+List recent jobs:
 
 ```bash
 hammer job-invocation list
 ```
 
-Reboot any hosts that report that a reboot is needed.
+View one job's details and per-host results, replacing `<JOB_ID>` with the ID from Step 4:
+
+```bash
+hammer job-invocation info --id <JOB_ID>
+```
+
+Get the output from a single host, replacing `<HOST_ID>`:
+
+```bash
+hammer job-invocation output --id <JOB_ID> --host-id <HOST_ID>
+```
+
+A host with a failed job shows the error in its output. Fix it on the host, then run the job again on that host only.
 
 ---
 
-## Checklist
+## Step 6: Check which hosts need a reboot
 
-- [ ] `dev/ccv_rhel10` confirmed as environment label and content view label
-- [ ] `ipa.kubinfra.com` shows `CCV_RHEL10` and `DEV`
-- [ ] Additional hosts tagged, or an activation key created for new hosts
-- [ ] `ipa.kubinfra.com` errata listed, subscription status `Current`
-- [ ] `dnf update -y` completed on `ipa.kubinfra.com`
-- [ ] Reboot completed if required
-- [ ] Global Status is `OK` in Satellite
-- [ ] Remote job run for the remaining DEV hosts
+On each patched host, or through a remote job, run:
 
+```bash
+needs-restarting -r
+```
 
+Reboot any host that reports a reboot is required:
 
+```bash
+reboot
+```
 
+For hosts that can't reboot right away, schedule the reboot for a maintenance window.
 
+---
 
+## Step 7: Verify in Satellite
 
+```bash
+hammer host list --organization "KUBINFRA" --search "lifecycle_environment = DEV"
+```
 
+The **GLOBAL STATUS** column should show `OK` for each host once the errata are applied. Hosts that still show `Error` need a new check with `hammer host info --id <HOST_ID>`.
 
+---
 
+## Notes
 
-
-
-
-
-
-
-
-
-
-
-
+- Hosts only receive errata from the content view version in their environment. Here, that is `CCV_RHEL10 4.0` in DEV. Promote the version first, as described earlier.
+- Run the job on `ipa.kubinfra.com` first, and check it, before running it on all DEV hosts. To do that, change `--search-query` to `"name = ipa.kubinfra.com"` for the first run.
+- If remote execution fails with an SSH or connection error, check that the host is registered with Satellite and that the Satellite SSH key is installed on the host.
+- Confirm flags for your version with `hammer job-invocation create --help`.
 
 
 
