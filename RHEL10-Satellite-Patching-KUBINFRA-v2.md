@@ -822,6 +822,10 @@ Check the **Versions** section and confirm the lifecycle environments.
 
 # Patching RHEL 10 Hosts in DEV: Sync, Publish, and Promote
 
+<img width="2298" height="107" alt="image" src="https://github.com/user-attachments/assets/4740008b-11af-490e-b174-b104e787d124" />
+
+
+
 ## Step 1: Confirm the sync finished
 
 Check that the three RHEL 10 repositories have synced successfully.
