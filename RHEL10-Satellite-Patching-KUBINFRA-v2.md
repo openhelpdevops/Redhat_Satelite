@@ -776,8 +776,6 @@ ID | NAME           | VERSION | DESCRIPTION                        | LIFECYCLE E
 
 ```
 
-
-
 Based on your earlier `hammer content-view list` output, all three views already have a published version. Publish again only when you need a new baseline or after you change repositories, filters, or synced content.
 
 ---
@@ -790,41 +788,6 @@ hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10"
 
 Check the **Versions** section for the new version and its lifecycle environment.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
----
-
-## Step 4: Publish the composite
-
-A composite has no usable version until it is published:
-
-```bash
-hammer content-view publish \
-  --organization "KUBINFRA" \
-  --name "CCV_RHEL10" \
-  --description "Initial publish of CCV_RHEL10"
-```
-
-Publishing creates version 1.0 (or the next version number) of the composite.
 
 ---
 
