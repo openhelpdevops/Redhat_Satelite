@@ -407,6 +407,9 @@ hammer lifecycle-environment list --organization "KUBINFRA"
 
 If the views already exist, go to **Content → Content Views**, open each view, and check the **Repositories** tab. Compare it with the lists above. Also check the **Versions** tab for a published version.
 
+<img width="1167" height="196" alt="image" src="https://github.com/user-attachments/assets/b43d8a91-1a89-469f-b450-dedcee61d789" />
+
+
 ---
 ## Command line options
 
