@@ -526,6 +526,190 @@ Versions:
 
 ## 6. Recommended commands
 
+# Creating a Composite Content View in Red Hat Satellite
+
+## What is a composite content view?
+
+A **composite content view** (CCV) combines one or more **component content views** into a single view. Each component holds repositories, and the composite lets you deliver them together to hosts as one consistent set of content.
+
+Use a composite when you want to:
+
+- Combine an OS content view with a tools or application content view.
+- Publish one versioned bundle that hosts consume.
+- Promote a single, tested package set through lifecycle environments.
+
+A composite does not hold repositories directly. It only references published versions of its components.
+
+---
+
+## Prerequisites
+
+- Satellite Server with `hammer` CLI access (typically as `root`).
+- An existing organization, for example `KUBINFRA`.
+- Component content views that are already created and published at least once.
+
+Check the component views and their IDs:
+
+```bash
+hammer content-view list --organization "KUBINFRA"
+```
+
+Record the IDs of the components:
+
+```bash
+CV_OS_ID=5
+CV_TOOLS_ID=7
+```
+
+---
+
+## Step 1: Create the composite content view
+
+```bash
+hammer content-view create \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10" \
+  --label "ccv_rhel10" \
+  --composite \
+  --description "RHEL 10 composite: OS plus Satellite client"
+```
+
+| Option | Meaning |
+|---|---|
+| `--organization` | Organization that owns the view |
+| `--name` | Display name |
+| `--label` | Unique internal identifier, used by the API |
+| `--composite` | Marks the view as composite |
+| `--description` | Optional note for administrators |
+
+---
+
+## Step 2: Add the component content views
+
+Add each component with `--latest`, so the composite follows the newest published version of that component:
+
+```bash
+hammer content-view component add \
+  --organization "KUBINFRA" \
+  --composite-content-view "CCV_RHEL10" \
+  --component-content-view-id "$CV_OS_ID" \
+  --latest
+
+hammer content-view component add \
+  --organization "KUBINFRA" \
+  --composite-content-view "CCV_RHEL10" \
+  --component-content-view-id "$CV_TOOLS_ID" \
+  --latest
+```
+
+- `--component-content-view-id` takes one ID per call. Repeat the command for each component.
+- `--latest` tracks the newest version of the component. Without it, you must pin a specific version with `--component-content-view-version-id`.
+
+---
+
+## Step 3: Verify the components
+
+```bash
+hammer content-view component list \
+  --organization "KUBINFRA" \
+  --composite-content-view "CCV_RHEL10"
+```
+
+Confirm that every expected component appears before you publish.
+
+---
+
+## Step 4: Publish the composite
+
+A composite has no usable version until it is published:
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10" \
+  --description "Initial publish of CCV_RHEL10"
+```
+
+Publishing creates version 1.0 (or the next version number) of the composite.
+
+---
+
+## Step 5: Promote to a lifecycle environment
+
+Hosts consume content only from a lifecycle environment, so promote the new version:
+
+```bash
+hammer content-view version promote \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10" \
+  --version "1.0" \
+  --to-lifecycle-environment "DEV"
+```
+
+Replace `DEV` with the environment you want, and `1.0` with the version number from the publish output.
+
+---
+
+## Step 6: Verify the composite
+
+```bash
+hammer content-view info \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10"
+```
+
+Check the **Versions** section and confirm the lifecycle environments.
+
+---
+
+## Updating a composite later
+
+When a component view is republished, update the composite so it includes the new content:
+
+```bash
+hammer content-view publish \
+  --organization "KUBINFRA" \
+  --name "CCV_RHEL10" \
+  --description "Republish with updated components"
+
+hammer content-view version promote \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10" \
+  --version "2.0" \
+  --to-lifecycle-environment "DEV"
+```
+
+---
+
+## Troubleshooting
+
+| Problem | Likely cause | Fix |
+|---|---|---|
+| `Name has already been taken` | View with that name exists | Use `hammer content-view list` and reuse it |
+| `Label has already been taken` | Same label already used | Choose a different `--label` |
+| Component add fails | Component has never been published | Publish the component view first |
+| Composite has no versions | Publish step was skipped | Run the publish command |
+| Hosts see old content | Version not promoted | Promote the version to the host's lifecycle environment |
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ### 6.1 Check the current components first
 
 ```bash
