@@ -970,236 +970,260 @@ Promoting the composite moves the update into DEV. Hosts registered to `CCV_RHEL
 
 
 
+# Tagging and Patching RHEL 10 Hosts in DEV (Example: ipa.kubinfra.com)
 
+## Overview
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## Updating a composite later
-
-When a component view is republished, update the composite so it includes the new content:
-
-```bash
-hammer content-view publish \
-  --organization "KUBINFRA" \
-  --name "CCV_RHEL10" \
-  --description "Republish with updated components"
-
-hammer content-view version promote \
-  --organization "KUBINFRA" \
-  --content-view "CCV_RHEL10" \
-  --version "2.0" \
-  --to-lifecycle-environment "DEV"
+```mermaid
+flowchart TD
+    A[Sync RHEL 10 repos] --> B[Publish CV_RHEL10_OS and CV_RHEL10_TOOLS]
+    B --> C[Publish CCV_RHEL10]
+    C --> D[Promote CCV_RHEL10 4.0 to DEV]
+    D --> E[Assign hosts to dev / ccv_rhel10]
+    E --> F{Host status}
+    F -->|Error or Warning| G[Investigate host]
+    F -->|OK| H[Patch host]
+    G --> H
+    H --> I[Reboot if needed]
+    I --> J[Verify in Satellite and on host]
 ```
 
 ---
 
-## Troubleshooting
+## Part 1: Where the name `dev/ccv_rhel10` comes from
 
-| Problem | Likely cause | Fix |
+`hammer host list` shows labels, not display names:
+
+| Display name | Label | Used as |
 |---|---|---|
-| `Name has already been taken` | View with that name exists | Use `hammer content-view list` and reuse it |
-| `Label has already been taken` | Same label already used | Choose a different `--label` |
-| Component add fails | Component has never been published | Publish the component view first |
-| Composite has no versions | Publish step was skipped | Run the publish command |
-| Hosts see old content | Version not promoted | Promote the version to the host's lifecycle environment |
+| DEV | `dev` | Lifecycle environment label |
+| CCV_RHEL10 | `ccv_rhel10` | Content view label |
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-### 6.1 Check the current components first
+Confirm the labels:
 
 ```bash
-hammer content-view component list \
-  --organization "KUBINFRA" \
-  --composite-content-view "CCV_RHEL10"
-```
-
-**Purpose:** Shows whether CV 5 and CV 7 are already attached to `CCV_RHEL10`. Do this before adding anything, because re-adding an existing component will fail.
-
-### 6.2 Add the OS component (only if missing from 6.1)
-
-```bash
-hammer content-view component add \
-  --organization "KUBINFRA" \
-  --composite-content-view "CCV_RHEL10" \
-  --component-content-view-id 5 \
-  --latest
-```
-
-**Purpose:** Attaches content view 5 (`CV_RHEL10_OS`) to the composite. `--latest` makes the composite follow the newest published version of that component.
-
-### 6.3 Add the tools component (only if missing from 6.1)
-
-```bash
-hammer content-view component add \
-  --organization "KUBINFRA" \
-  --composite-content-view "CCV_RHEL10" \
-  --component-content-view-id 7 \
-  --latest
-```
-
-**Purpose:** Attaches content view 7 (`CV_RHEL10_TOOLS`) to the composite.
-
-### 6.4 Republish the composite (only if components changed)
-
-```bash
-hammer content-view publish \
-  --organization "KUBINFRA" \
-  --name "CCV_RHEL10" \
-  --description "Republish CCV_RHEL10 with OS and tools components"
-```
-
-**Purpose:** Creates a new version of `CCV_RHEL10` that includes the current components. The view was last published at `2026/12/04 17:39:03`. If 6.1 shows both components are already attached and up to date, you do not need to publish again.
-
-### 6.5 Confirm the result
-
-```bash
-hammer content-view info --organization "KUBINFRA" --id 8
-```
-out
-```bash
-[root@satellite ~]# hammer content-view info --organization "KUBINFRA" --id 8
-Id:                     8
-Name:                   CCV_RHEL10
-Label:                  ccv_rhel10
-Composite:              yes
-Rolling:                no
-Description:            RHEL 10 composite: OS plus Satellite client
-Content Host Count:     1
-Solve Dependencies:     no
-Organization:           KUBINFRA
-Yum Repositories:
- 1) Id:    47
-    Name:  Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10
-    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_BaseOS_RPMs_10
- 2) Id:    48
-    Name:  Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10
-    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_AppStream_RPMs_10
- 3) Id:    51
-    Name:  Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs
-    Label: Red_Hat_Satellite_Client_6_for_RHEL_10_x86_64_RPMs
-Lifecycle Environments:
- 1) Id:   1
-    Name: Library
- 2) Id:   2
-    Name: DEV
-Versions:
- 1) Id:        7
-    Version:   1.0
-    Published: 2026/12/04 17:39:03
-Components:
- 1) Id:                          5
-    Name:                        CV_RHEL10_OS 1.0
-    Latest version:              yes
-    Not yet published:           no
-    Always update to the latest: yes
- 2) Id:                          6
-    Name:                        CV_RHEL10_TOOLS 1.0
-    Latest version:              yes
-    Not yet published:           no
-    Always update to the latest: yes
-Activation Keys:
- 1) AK_RHEL10_DEV
-```
-
-
-
----
-
-## 7. Summary
-
-| Item | Value |
-|---|---|
-| Composite view | `CCV_RHEL10` (ID 8), already exists and is published |
-| OS component | `CV_RHEL10_OS` (ID 5), repos 40 and 41 |
-| Tools component | `CV_RHEL10_TOOLS` (ID 7), repo 42 |
-| Create step | Not needed (already exists) |
-| Duplicate plural add (line 339) | Skip |
-| Next action | Run 6.1 to see what is attached, then 6.2 and 6.3 only for missing components, then 6.4 if anything changed |
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Publish the initial baseline only once.
-
-```bash
-hammer content-view publish --organization "KUBINFRA" --name "CV_RHEL10" \
-  --description "Initial RHEL 10 baseline - BaseOS, AppStream, Satellite Client"
-hammer content-view version list --organization "KUBINFRA" --content-view "CV_RHEL10"
-```
-
-## 10A. Build or inspect the Composite Content View
-
-**For your existing CCV_RHEL10, start with inspection.** Your screenshot showed version 1.0 in DEV. It did not identify the component names or current version pins. Preserve those settings until you have checked them.
-
-### 10A.1 Identify the parts
-
-| Object | What it contains | What changes it |
-|---|---|---|
-| Library repositories 40, 41, 42 | Synchronized RPMs and metadata | Repository synchronization |
-| CV_RHEL10 | A published selection of repository content | Publishing the component view |
-| CCV_RHEL10 | A release assembled from published component versions | Publishing the composite |
-| DEV, TEST, PROD | The composite release served to each environment | Promoting a release |
-| RHEL 10 host | Installed packages | DNF or a Satellite patch job |
-
-In **Content → Content Views → CCV_RHEL10**, open **Content views** and record each component, selected version and whether it tracks latest. Check **Details** for automatic publication. Under **Versions**, inspect the published release assigned to DEV. Its component versions can differ from selections pending for the next publication.
-
-
-```bash
+hammer lifecycle-environment list --organization "KUBINFRA"
 hammer content-view list --organization "KUBINFRA"
 ```
 
-If CCV_RHEL10 exists, run these checks and skip creation.
+In commands, use the display names (`DEV`, `CCV_RHEL10`). In the list output, the format is `<environment label>/<content view label>`.
+
+---
+
+## Part 2: Confirm the host is in DEV
+
+Host: `ipa.kubinfra.com`, ID `2`. The list already shows `dev/ccv_rhel10`, so the host is assigned. Confirm the details:
+
+```bash
+hammer host info --id 2 | grep -iE "content view|lifecycle"
+```
+
+Expected output:
+
+- Content View: `CCV_RHEL10`
+- Lifecycle Environment: `DEV`
+
+If either value is different, update the host:
+
+```bash
+hammer host update \
+  --id 2 \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10" \
+  --lifecycle-environment "DEV"
+```
+
+Do not assign `satellite.kubinfra.com` (ID 1) to DEV. It is the Satellite server itself and has no content view.
+
+---
+
+## Part 3: Tag additional hosts to DEV
+
+### One host at a time
+
+```bash
+hammer host update \
+  --name "<host-fqdn>" \
+  --organization "KUBINFRA" \
+  --content-view "CCV_RHEL10" \
+  --lifecycle-environment "DEV"
+```
+
+### Many hosts at once
+
+Create `hosts.txt` with one FQDN per line:
+
+```bash
+cat > hosts.txt << 'EOF'
+ipa.kubinfra.com
+host2.kubinfra.com
+host3.kubinfra.com
+EOF
+```
+
+Run the update for each host:
+
+```bash
+for h in $(cat hosts.txt); do
+  hammer host update \
+    --name "$h" \
+    --organization "KUBINFRA" \
+    --content-view "CCV_RHEL10" \
+    --lifecycle-environment "DEV"
+done
+```
+
+### New hosts (recommended)
+
+Create an activation key so new hosts join DEV at registration:
+
+```bash
+hammer activation-key create \
+  --organization "KUBINFRA" \
+  --name "ak-rhel10-dev" \
+  --content-view "CCV_RHEL10" \
+  --lifecycle-environment "DEV"
+```
+
+Register each new host with that key.
+
+---
+
+## Part 4: Patch ipa.kubinfra.com
+
+### Step 4.1: Find out why the host shows Error
+
+```bash
+hammer host info --id 2
+```
+
+Check the **Subscription status**, **Errata status**, and **Configuration status** fields, and note any error text.
+
+### Step 4.2: List applicable errata
+
+```bash
+hammer host errata list --host "ipa.kubinfra.com"
+```
+
+Note the errata IDs and whether any are security errata.
+
+### Step 4.3: Refresh the host's subscription and repositories
+
+Run on `ipa.kubinfra.com`:
+
+```bash
+subscription-manager refresh
+subscription-manager status
+dnf clean all
+dnf repolist
+```
+
+- `subscription-manager status` should show **Overall Status: Current**.
+- `dnf repolist` should list the BaseOS, AppStream, and Satellite Client repositories. If it lists none, the host is not receiving the content view. Check its registration before continuing.
+
+### Step 4.4: Apply updates
+
+Run on `ipa.kubinfra.com`:
+
+```bash
+dnf update -y
+```
+
+### Step 4.5: Check whether a reboot is needed
+
+```bash
+needs-restarting -r
+```
+
+If it reports that a reboot is required, reboot the host:
+
+```bash
+reboot
+```
+
+### Step 4.6: Verify on the host
+
+After the host is back up, run on `ipa.kubinfra.com`:
+
+```bash
+cat /etc/redhat-release
+dnf check-update
+```
+
+`dnf check-update` should show no pending updates, or only updates you chose to skip.
+
+### Step 4.7: Verify in Satellite
+
+```bash
+hammer host info --id 2
+hammer host errata list --host "ipa.kubinfra.com"
+```
+
+The **Global Status** should return to `OK`, and the applied errata should no longer be listed as applicable.
+
+---
+
+## Part 5: Patch all DEV hosts at once
+
+Once the first host works, use remote execution to patch the rest. First, check the job templates on your Satellite:
+
+```bash
+hammer job-template list --search "name ~ errata"
+```
+
+Then run the errata install job against all hosts in DEV, replacing `<ERRATA_IDS>` with the IDs from Part 4.2:
+
+```bash
+hammer job-invocation create \
+  --feature katello_errata_install \
+  --search-query "lifecycle_environment = DEV" \
+  --inputs errata="<ERRATA_IDS>"
+```
+
+Check the job status:
+
+```bash
+hammer job-invocation list
+```
+
+Reboot any hosts that report that a reboot is needed.
+
+---
+
+## Checklist
+
+- [ ] `dev/ccv_rhel10` confirmed as environment label and content view label
+- [ ] `ipa.kubinfra.com` shows `CCV_RHEL10` and `DEV`
+- [ ] Additional hosts tagged, or an activation key created for new hosts
+- [ ] `ipa.kubinfra.com` errata listed, subscription status `Current`
+- [ ] `dnf update -y` completed on `ipa.kubinfra.com`
+- [ ] Reboot completed if required
+- [ ] Global Status is `OK` in Satellite
+- [ ] Remote job run for the remaining DEV hosts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ```bash
 hammer content-view info --organization "KUBINFRA" --name "CCV_RHEL10"
@@ -1209,48 +1233,6 @@ hammer content-view version list --organization "KUBINFRA" --content-view "CCV_R
 
 For a new lab, use the standard CV_RHEL10 from step 10 as one component containing all three repositories. A second design uses an OS component for 40 and 41 plus a separate Satellite Client component for 42. The second design lets you update either independently. Keep each repository in one component. Do not add CV_RHEL10 if existing components already supply the same repositories.
 
-### 10A.2 Create the composite only if absent
-
-**Satellite UI** — Open **Content → Content Views → Create content view**. Enter **CCV_RHEL10**, label **ccv_rhel10**, enable **Composite content view** and leave **Auto publish** off for manual review. Save.
-
-
-```bash
-hammer content-view create --organization "KUBINFRA" \
-  --name "CCV_RHEL10" --label "ccv_rhel10" \
-  --composite true --auto-publish false \
-  --description "Approved RHEL 10 composite releases"
-```
-
-### 10A.3 Add a published component once
-
-**Satellite UI** — On **CCV_RHEL10 → Content views**, choose **Add content views**, select CV_RHEL10 and select its published 1.0 version. Clear **Always update to latest version** for a fixed selection. Save. If the component is already present, use the update procedure in step 16.
-
-
-```bash
-hammer content-view version list --organization "KUBINFRA" --content-view "CV_RHEL10"
-```
-
-Use 1.0 only when the list confirms that it is the intended baseline.
-
-```bash
-hammer content-view component add --organization "KUBINFRA" \
-  --composite-content-view "CCV_RHEL10" \
-  --component-content-view "CV_RHEL10" \
-  --component-content-view-version "1.0"
-hammer content-view component list --organization "KUBINFRA" --composite-content-view "CCV_RHEL10"
-```
-
-**Fixed version** keeps the selected component unchanged until edited. **Always update to latest version** selects the latest published component at composite publication. **Auto publish** can trigger a new composite publication when a tracked component changes. Check for an existing build before publishing manually. Promotion and client installation remain separate operations unless you have configured additional automation.
-
-### 10A.4 Publish the initial composite
-
-**Satellite UI** — Open **CCV_RHEL10 → Publish new version**, inspect the selected components, enter the baseline description and publish. Verify the completed task and Library badge. Skip this if the baseline already exists.
-
-```bash
-hammer content-view publish --organization "KUBINFRA" --name "CCV_RHEL10" \
-  --description "Initial RHEL 10 composite baseline"
-hammer content-view version list --organization "KUBINFRA" --content-view "CCV_RHEL10"
-```
 
 ### 10A.5 Promote and register against the composite
 
