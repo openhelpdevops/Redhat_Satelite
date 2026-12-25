@@ -534,8 +534,53 @@ hammer content-view publish \
 ```bash
 hammer content-view info --organization "KUBINFRA" --id 8
 ```
+out
+```bash
+[root@satellite ~]# hammer content-view info --organization "KUBINFRA" --id 8
+Id:                     8
+Name:                   CCV_RHEL10
+Label:                  ccv_rhel10
+Composite:              yes
+Rolling:                no
+Description:            RHEL 10 composite: OS plus Satellite client
+Content Host Count:     1
+Solve Dependencies:     no
+Organization:           KUBINFRA
+Yum Repositories:
+ 1) Id:    47
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - BaseOS RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_BaseOS_RPMs_10
+ 2) Id:    48
+    Name:  Red Hat Enterprise Linux 10 for x86_64 - AppStream RPMs 10
+    Label: Red_Hat_Enterprise_Linux_10_for_x86_64_-_AppStream_RPMs_10
+ 3) Id:    51
+    Name:  Red Hat Satellite Client 6 for RHEL 10 x86_64 RPMs
+    Label: Red_Hat_Satellite_Client_6_for_RHEL_10_x86_64_RPMs
+Lifecycle Environments:
+ 1) Id:   1
+    Name: Library
+ 2) Id:   2
+    Name: DEV
+Versions:
+ 1) Id:        7
+    Version:   1.0
+    Published: 2026/12/04 17:39:03
+Components:
+ 1) Id:                          5
+    Name:                        CV_RHEL10_OS 1.0
+    Latest version:              yes
+    Not yet published:           no
+    Always update to the latest: yes
+ 2) Id:                          6
+    Name:                        CV_RHEL10_TOOLS 1.0
+    Latest version:              yes
+    Not yet published:           no
+    Always update to the latest: yes
+Activation Keys:
+ 1) AK_RHEL10_DEV
+```
 
-**Purpose:** Shows the composite's versions and confirms the publish completed.
+
 
 ---
 
